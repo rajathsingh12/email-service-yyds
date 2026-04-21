@@ -14,7 +14,7 @@ export class MessagesResource {
     return this.transport.request({
       method: "GET",
       path: "/messages",
-      query,
+      query: { ...query },
     });
   }
 
@@ -22,7 +22,7 @@ export class MessagesResource {
     return this.transport.request({
       method: "GET",
       path: `/messages/${id}`,
-      query,
+      query: { ...query },
     });
   }
 
@@ -40,7 +40,7 @@ export class MessagesResource {
     return this.transport.request({
       method: "DELETE",
       path: `/messages/${id}`,
-      query,
+      query: { ...query },
     });
   }
 
@@ -56,7 +56,7 @@ export class MessagesResource {
     return this.transport.request({
       method: "GET",
       path: `/sources/${id}`,
-      query,
+      query: { ...query },
     });
   }
 }

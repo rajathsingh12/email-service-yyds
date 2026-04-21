@@ -65,7 +65,9 @@ describe("Transport", () => {
     await expect(
       transport.request({ method: "GET", path: "/stats" }),
     ).rejects.toEqual(
-      expect.objectContaining<ApiError>({
+      expect.objectContaining({
+        name: "ApiError",
+        message: "Too many requests",
         status: 429,
         error: "Too many requests",
         errorCode: "RATE_LIMITED",
