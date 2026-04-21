@@ -8,6 +8,33 @@ Reusable TypeScript SDK for the public YYDS Mail API.
 npm install yyds-mail-client
 ```
 
+## Local Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy the example env file and add your real credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Set at least one authenticated credential in `.env.local`:
+
+- `YYDS_API_KEY=AC-...` or
+- `YYDS_JWT=...`
+
+Optional values for broader live coverage:
+
+- `YYDS_WEBHOOK_URL=https://your-webhook-endpoint`
+- `YYDS_TEMP_TOKEN=...`
+- `YYDS_TEST_DOMAIN=public.example.com`
+
+The file `.env.local` is gitignored and intended for local credential storage.
+
 ## Authentication
 
 Supported auth modes:
@@ -29,6 +56,40 @@ const client = new YydsMailClient({
 
 const domains = await client.public.domains();
 const plans = await client.public.plans();
+```
+
+### Launch the local examples
+
+Run the authenticated example:
+
+```bash
+npm run example:basic
+```
+
+Run the temp-token example:
+
+```bash
+npm run example:temp
+```
+
+Run the broader live smoke script:
+
+```bash
+npm run smoke:live
+```
+
+Run the dedicated live integration tests:
+
+```bash
+npm run test:live
+```
+
+Run the normal unit test and build flow:
+
+```bash
+npm run typecheck
+npm test
+npm run build
 ```
 
 ### Temp inbox client
@@ -62,3 +123,4 @@ const messages = await client.messages.list({ address: String(me.address) });
 
 - This package intentionally models only the public API surface documented in `https://maliapi.215.im/v1/llms.txt`.
 - Undocumented admin and console-only routes are out of scope.
+- For publish verification, run `npm run pack:check` before `npm publish`.

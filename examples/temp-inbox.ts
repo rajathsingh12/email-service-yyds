@@ -1,3 +1,5 @@
+import "../dev/load-env";
+
 import { YydsMailClient } from "../src";
 
 const client = new YydsMailClient({
