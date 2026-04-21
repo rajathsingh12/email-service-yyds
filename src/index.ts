@@ -1,0 +1,1 @@
+export { YydsMailClient } from "./client";
