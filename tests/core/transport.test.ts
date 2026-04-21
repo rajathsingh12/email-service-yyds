@@ -11,7 +11,7 @@ describe("Transport", () => {
 
   it("sends query strings and parses success payloads", async () => {
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ items: [] }), {
+      new Response(JSON.stringify({ success: true, data: { items: [] } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -92,7 +92,7 @@ describe("Transport", () => {
         ),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ ok: true }), {
+        new Response(JSON.stringify({ success: true, data: { ok: true } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),

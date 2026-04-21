@@ -1,6 +1,8 @@
 export interface CreateTemporaryAccountInput {
-  address: string;
+  address?: string;
+  localPart?: string;
   domain?: string;
+  subdomain?: string;
   wildcardRuleId?: string;
   subdomainLabel?: string;
 }

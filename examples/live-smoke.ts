@@ -34,8 +34,9 @@ async function main() {
     getTestDomain() ??
     (Array.isArray(domains)
       ? domains.find(
-          (domain) => typeof domain.name === "string" && domain.name.length > 0,
-        )?.name
+          (domain) =>
+            typeof domain.domain === "string" && domain.domain.length > 0,
+        )?.domain
       : undefined);
 
   if (chosenDomain) {
@@ -50,11 +51,13 @@ async function main() {
     console.log("Skipping createTemporary smoke because no usable domain was found.");
   }
 
-  if (webhookUrl) {
+  if (webhookUrl && auth.type === "jwt") {
     const createdWebhook = await authClient.webhooks.create({ url: webhookUrl });
     console.log("Webhook create response:", createdWebhook);
   } else {
-    console.log("Skipping webhook create smoke because YYDS_WEBHOOK_URL is not set.");
+    console.log(
+      "Skipping webhook create smoke because YYDS_WEBHOOK_URL is not set or the current auth is not JWT.",
+    );
   }
 
   if (tempAuth) {

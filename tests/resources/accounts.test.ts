@@ -5,7 +5,10 @@ describe("accounts endpoints", () => {
   it("creates a temporary inbox with a domain", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
-        JSON.stringify({ id: "acc_1", address: "alias@public.example.com" }),
+        JSON.stringify({
+          success: true,
+          data: { id: "acc_1", address: "alias@public.example.com" },
+        }),
         {
           status: 200,
           headers: { "Content-Type": "application/json" },
@@ -24,7 +27,12 @@ describe("accounts endpoints", () => {
       "https://maliapi.215.im/v1/accounts",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ address: "alias", domain: "public.example.com" }),
+        body: JSON.stringify({
+          address: "alias",
+          domain: "public.example.com",
+          localPart: "alias",
+          subdomain: undefined,
+        }),
       }),
     );
   });
@@ -43,7 +51,7 @@ describe("accounts endpoints", () => {
 
   it("refreshes temp token via POST /token", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ token: "fresh-temp-token" }), {
+      new Response(JSON.stringify({ success: true, data: { token: "fresh-temp-token" } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -54,7 +62,7 @@ describe("accounts endpoints", () => {
       auth: { type: "tempToken", token: "stale-token" },
     });
 
-    const result = await client.accounts.refreshTempToken();
+    const result = await client.accounts.refreshTempToken("alias@example.com");
     expect(result).toEqual({ token: "fresh-temp-token" });
   });
 
@@ -62,13 +70,13 @@ describe("accounts endpoints", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ id: "acc_me", address: "me@example.com" }), {
+        new Response(JSON.stringify({ success: true, data: { id: "acc_me", address: "me@example.com" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ id: "acc_2", address: "two@example.com" }), {
+        new Response(JSON.stringify({ success: true, data: { id: "acc_2", address: "two@example.com" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),

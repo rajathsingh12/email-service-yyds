@@ -7,11 +7,12 @@ const client = new YydsMailClient({
     type: "tempToken",
     token: process.env.YYDS_TEMP_TOKEN ?? "",
     refreshTempToken: async () => {
+      const address = process.env.YYDS_TEMP_ADDRESS ?? "";
       const refreshClient = new YydsMailClient({
         auth: { type: "tempToken", token: process.env.YYDS_TEMP_TOKEN ?? "" },
       });
 
-      const refreshed = await refreshClient.accounts.refreshTempToken();
+      const refreshed = await refreshClient.accounts.refreshTempToken(address);
       return String(refreshed.token ?? "");
     },
   },

@@ -37,8 +37,8 @@ describe("YYDS Mail live integration", () => {
       getTestDomain() ??
       (Array.isArray(domains)
         ? domains.find(
-            (item) => typeof item.name === "string" && item.name.length > 0,
-          )?.name
+            (item) => typeof item.domain === "string" && item.domain.length > 0,
+          )?.domain
         : undefined);
 
     expect(domain).toBeTruthy();
@@ -53,7 +53,7 @@ describe("YYDS Mail live integration", () => {
 
   it("runs webhook create/update/test/regenerate/delete when YYDS_WEBHOOK_URL is configured", async () => {
     const webhookUrl = getWebhookUrl();
-    if (!webhookUrl) {
+    if (!webhookUrl || auth.type !== "jwt") {
       return;
     }
 

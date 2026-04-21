@@ -1,5 +1,6 @@
 export interface PublicDomain {
   name?: string;
+  domain?: string;
   [key: string]: unknown;
 }
 

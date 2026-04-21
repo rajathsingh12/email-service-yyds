@@ -2,6 +2,13 @@ import { buildAuthHeaders } from "./auth";
 import { ApiError } from "./errors";
 import type { ClientConfig, RequestOptions, TempTokenAuth } from "./types";
 
+type SuccessEnvelope<T> = {
+  success: boolean;
+  data: T;
+  error?: string;
+  errorCode?: string;
+};
+
 function buildUrl(
   baseUrl: string,
   path: string,
@@ -70,7 +77,31 @@ export class Transport {
       }
 
       const text = await response.text();
-      return (text ? JSON.parse(text) : undefined) as TResponse;
+      if (!text) {
+        return undefined as TResponse;
+      }
+
+      const payload = JSON.parse(text) as TResponse | SuccessEnvelope<TResponse>;
+
+      if (
+        payload &&
+        typeof payload === "object" &&
+        "success" in payload &&
+        typeof payload.success === "boolean"
+      ) {
+        if (!payload.success) {
+          throw new ApiError({
+            status: response.status,
+            error: payload.error ?? response.statusText,
+            errorCode: payload.errorCode,
+            payload,
+          });
+        }
+
+        return payload.data as TResponse;
+      }
+
+      return payload as TResponse;
     }
 
     if (

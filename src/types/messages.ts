@@ -1,5 +1,6 @@
 export interface MessageQuery {
   address: string;
+  limit?: number;
 }
 
 export interface MailMessage {
@@ -13,7 +14,13 @@ export interface UpdateMessageInput extends MessageQuery {
 }
 
 export interface MarkReadInput {
-  [key: string]: unknown;
+  address?: string;
+}
+
+export interface MessageListData {
+  messages?: MailMessage[];
+  total?: number;
+  unreadCount?: number;
 }
 
 export interface MessageSource {

@@ -2,6 +2,7 @@ import type { Transport } from "../core/transport";
 import type {
   MailMessage,
   MarkReadInput,
+  MessageListData,
   MessageQuery,
   MessageSource,
   UpdateMessageInput,
@@ -11,11 +12,13 @@ export class MessagesResource {
   constructor(private readonly transport: Transport) {}
 
   list(query: MessageQuery): Promise<MailMessage[]> {
-    return this.transport.request({
-      method: "GET",
-      path: "/messages",
-      query: { ...query },
-    });
+    return this.transport
+      .request<MessageListData>({
+        method: "GET",
+        path: "/messages",
+        query: { ...query },
+      })
+      .then((data) => data.messages ?? []);
   }
 
   get(id: string, query: MessageQuery): Promise<MailMessage> {
@@ -44,19 +47,21 @@ export class MessagesResource {
     });
   }
 
-  markRead(input: MarkReadInput): Promise<Record<string, unknown>> {
+  markRead(input: MarkReadInput = {}): Promise<Record<string, unknown>> {
     return this.transport.request({
       method: "POST",
       path: "/messages/mark-read",
-      body: input,
+      query: { ...input },
     });
   }
 
   source(id: string, query: MessageQuery): Promise<MessageSource> {
-    return this.transport.request({
-      method: "GET",
-      path: `/sources/${id}`,
-      query: { ...query },
-    });
+    return this.transport
+      .request<{ id?: string; data?: string }>({
+        method: "GET",
+        path: `/sources/${id}`,
+        query: { ...query },
+      })
+      .then((data) => ({ id: data.id, source: data.data }));
   }
 }

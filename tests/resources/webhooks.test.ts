@@ -4,7 +4,7 @@ import { YydsMailClient } from "../../src";
 describe("webhooks endpoints", () => {
   it("lists webhooks", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify([{ id: "wh_1" }]), {
+      new Response(JSON.stringify({ success: true, data: { webhooks: [{ id: "wh_1" }], total: 1 } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -22,7 +22,7 @@ describe("webhooks endpoints", () => {
 
   it("creates a webhook", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ id: "wh_1", url: "https://example.com/hook" }), {
+      new Response(JSON.stringify({ success: true, data: { id: "wh_1", url: "https://example.com/hook" } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -44,7 +44,7 @@ describe("webhooks endpoints", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ id: "wh_1", enabled: false }), {
+        new Response(JSON.stringify({ success: true, data: { id: "wh_1", enabled: false } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),
@@ -77,13 +77,13 @@ describe("webhooks endpoints", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ ok: true }), {
+        new Response(JSON.stringify({ success: true, data: { ok: true } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ secret: "whsec_123" }), {
+        new Response(JSON.stringify({ success: true, data: { secret: "whsec_123" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),

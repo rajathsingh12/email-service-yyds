@@ -17,3 +17,8 @@ export interface RegenerateSecretResponse {
   secret?: string;
   [key: string]: unknown;
 }
+
+export interface WebhookListData {
+  webhooks?: Webhook[];
+  total?: number;
+}

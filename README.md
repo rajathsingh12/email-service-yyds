@@ -31,6 +31,7 @@ Optional values for broader live coverage:
 
 - `YYDS_WEBHOOK_URL=https://your-webhook-endpoint`
 - `YYDS_TEMP_TOKEN=...`
+- `YYDS_TEMP_ADDRESS=your-temp-inbox@example.com`
 - `YYDS_TEST_DOMAIN=public.example.com`
 
 The file `.env.local` is gitignored and intended for local credential storage.
@@ -102,7 +103,9 @@ const client = new YydsMailClient({
     type: "tempToken",
     token: process.env.YYDS_TEMP_TOKEN!,
     refreshTempToken: async () => {
-      const result = await client.accounts.refreshTempToken();
+      const result = await client.accounts.refreshTempToken(
+        process.env.YYDS_TEMP_ADDRESS!,
+      );
       return String(result.token);
     },
   },
@@ -121,6 +124,6 @@ const messages = await client.messages.list({ address: String(me.address) });
 
 ## Notes
 
-- This package intentionally models only the public API surface documented in `https://maliapi.215.im/v1/llms.txt`.
+- This package intentionally models the public API surface documented in `https://vip.215.im/docs` and `https://maliapi.215.im/v1/llms.txt`.
 - Undocumented admin and console-only routes are out of scope.
 - For publish verification, run `npm run pack:check` before `npm publish`.

@@ -4,10 +4,16 @@ import { YydsMailClient } from "../../src";
 describe("messages endpoints", () => {
   it("lists messages for an address", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify([{ id: "msg_1" }]), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: { messages: [{ id: "msg_1" }], total: 1, unreadCount: 1 },
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
     );
 
     const client = new YydsMailClient({ fetch: fetchMock });
@@ -22,7 +28,7 @@ describe("messages endpoints", () => {
 
   it("gets a single message", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ id: "msg_1", seen: false }), {
+      new Response(JSON.stringify({ success: true, data: { id: "msg_1", seen: false } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -42,7 +48,7 @@ describe("messages endpoints", () => {
 
   it("updates a message through PATCH /messages/:id", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ id: "msg_1", seen: true }), {
+      new Response(JSON.stringify({ success: true, data: { id: "msg_1", seen: true } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -65,7 +71,7 @@ describe("messages endpoints", () => {
 
   it("fetches raw message source through /sources/:id", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ source: "raw content" }), {
+      new Response(JSON.stringify({ success: true, data: { id: "src_1", data: "raw content" } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -76,14 +82,14 @@ describe("messages endpoints", () => {
       address: "alias@example.com",
     });
 
-    expect(result).toEqual({ source: "raw content" });
+    expect(result).toEqual({ id: "src_1", source: "raw content" });
   });
 
   it("marks the mailbox as read and deletes a message", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ success: true }), {
+        new Response(JSON.stringify({ success: true, data: { mailbox: "alias@example.com", updated: 1 } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),
@@ -97,14 +103,13 @@ describe("messages endpoints", () => {
       address: "alias@example.com",
     });
 
-    expect(marked).toEqual({ success: true });
+    expect(marked).toEqual({ mailbox: "alias@example.com", updated: 1 });
     expect(removed).toBeUndefined();
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      "https://maliapi.215.im/v1/messages/mark-read",
+      "https://maliapi.215.im/v1/messages/mark-read?address=alias%40example.com",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ address: "alias@example.com" }),
       }),
     );
     expect(fetchMock).toHaveBeenNthCalledWith(

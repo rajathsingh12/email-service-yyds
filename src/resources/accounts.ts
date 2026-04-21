@@ -6,6 +6,12 @@ import type {
 } from "../types/accounts";
 
 function validateCreateTemporaryInput(input: CreateTemporaryAccountInput): void {
+  const localPart = input.localPart ?? input.address ?? "";
+
+  if (!input.address && !input.localPart) {
+    throw new Error("address or localPart is required");
+  }
+
   if (input.domain && input.wildcardRuleId) {
     throw new Error("domain and wildcardRuleId cannot be used together");
   }
@@ -14,7 +20,7 @@ function validateCreateTemporaryInput(input: CreateTemporaryAccountInput): void 
     throw new Error("subdomainLabel can only be used with wildcardRuleId");
   }
 
-  if (input.wildcardRuleId && input.address.includes("@")) {
+  if (input.wildcardRuleId && localPart.includes("@")) {
     throw new Error("address must be local-part only when wildcardRuleId is used");
   }
 }
@@ -26,17 +32,29 @@ export class AccountsResource {
     input: CreateTemporaryAccountInput,
   ): Promise<TemporaryAccount> {
     validateCreateTemporaryInput(input);
+    const body = {
+      ...input,
+      localPart: input.localPart ?? input.address,
+      subdomain: input.subdomain ?? input.subdomainLabel,
+    };
+
     return this.transport.request({
       method: "POST",
       path: "/accounts",
-      body: input,
+      body,
     });
   }
 
-  refreshTempToken(): Promise<RefreshTempTokenResponse> {
+  refreshTempToken(
+    input?: string | { address: string },
+  ): Promise<RefreshTempTokenResponse> {
+    const body =
+      typeof input === "string" ? { address: input } : input;
+
     return this.transport.request({
       method: "POST",
       path: "/token",
+      body,
     });
   }
 
