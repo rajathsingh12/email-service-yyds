@@ -8,6 +8,9 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "yyds": "./dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -25,7 +28,8 @@
     "temporary-email",
     "email",
     "sdk",
-    "typescript"
+    "typescript",
+    "cli"
   ],
   "engines": {
     "node": ">=18"
@@ -36,6 +40,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit",
     "test:watch": "vitest",
+    "cli:help": "tsx src/cli.ts --help",
     "test:live": "vitest run --config vitest.live.config.ts",
     "example:basic": "tsx examples/basic-api-key.ts",
     "example:temp": "tsx examples/temp-inbox.ts",
@@ -43,9 +48,12 @@
     "pack:check": "npm pack --dry-run",
     "prepublishOnly": "npm run typecheck && npm run test && npm run build && npm run pack:check"
   },
+  "dependencies": {
+    "commander": "^14.0.1",
+    "dotenv": "^16.6.1"
+  },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "dotenv": "^16.6.1",
     "tsup": "^8.2.4",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3",

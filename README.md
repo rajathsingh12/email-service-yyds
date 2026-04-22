@@ -59,7 +59,42 @@ const domains = await client.public.domains();
 const plans = await client.public.plans();
 ```
 
-### Launch the local examples
+### CLI
+
+After building locally, run the CLI with:
+
+```bash
+node dist/cli.js --help
+```
+
+If you install the package globally or via `npm link`, the executable name is:
+
+```bash
+yyds --help
+```
+
+Example commands:
+
+```bash
+yyds domains list
+yyds plans list
+yyds pricing show
+yyds stats show
+yyds accounts create --address demo --domain 007.hzeg.eu.org
+yyds messages list --address demo@example.com
+yyds webhooks list
+yyds webhooks create --url https://httpbin.org/post --jwt "$YYDS_JWT"
+```
+
+Auth can come from either flags or `.env.local`:
+
+```bash
+yyds domains list --api-key "$YYDS_API_KEY"
+yyds webhooks list --jwt "$YYDS_JWT"
+yyds accounts me --temp-token "$YYDS_TEMP_TOKEN"
+```
+
+### Launch the local examples and live checks
 
 Run the authenticated example:
 
@@ -91,6 +126,12 @@ Run the normal unit test and build flow:
 npm run typecheck
 npm test
 npm run build
+```
+
+Show CLI help during development:
+
+```bash
+npm run cli:help
 ```
 
 ### Temp inbox client
