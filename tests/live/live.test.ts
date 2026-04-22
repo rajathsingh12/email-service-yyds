@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getAddressPrefix,
+  getJwtAuth,
   getRequiredLiveAuth,
   getTempAuth,
   getTestDomain,
@@ -13,6 +14,7 @@ import { YydsMailClient } from "../../src";
 
 describe("YYDS Mail live integration", () => {
   const auth = getRequiredLiveAuth();
+  const jwtAuth = getJwtAuth();
 
   it("calls public endpoints and authenticated webhook list", async () => {
     const client = new YydsMailClient({ auth });
@@ -53,12 +55,14 @@ describe("YYDS Mail live integration", () => {
 
   it("runs webhook create/update/test/regenerate/delete when YYDS_WEBHOOK_URL is configured", async () => {
     const webhookUrl = getWebhookUrl();
-    if (!webhookUrl || auth.type !== "jwt") {
+    if (!webhookUrl || !jwtAuth) {
       return;
     }
 
-    const client = new YydsMailClient({ auth });
-    const created = await client.webhooks.create({ url: webhookUrl });
+    const client = new YydsMailClient({ auth: jwtAuth });
+    const existing = await client.webhooks.list();
+    const matched = existing.find((item) => item.url === webhookUrl);
+    const created = matched ?? (await client.webhooks.create({ url: webhookUrl }));
 
     expect(created).toBeTruthy();
     expect(typeof created.id).toBe("string");

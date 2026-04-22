@@ -2,6 +2,7 @@ import "../dev/load-env";
 
 import {
   getAddressPrefix,
+  getJwtAuth,
   getRequiredLiveAuth,
   getTempAuth,
   getTestDomain,
@@ -12,6 +13,7 @@ import { YydsMailClient } from "../src";
 async function main() {
   const auth = getRequiredLiveAuth();
   const authClient = new YydsMailClient({ auth });
+  const jwtAuth = getJwtAuth();
   const webhookUrl = getWebhookUrl();
   const tempAuth = getTempAuth();
 
@@ -51,12 +53,18 @@ async function main() {
     console.log("Skipping createTemporary smoke because no usable domain was found.");
   }
 
-  if (webhookUrl && auth.type === "jwt") {
-    const createdWebhook = await authClient.webhooks.create({ url: webhookUrl });
+  if (webhookUrl && jwtAuth) {
+    const jwtClient = new YydsMailClient({ auth: jwtAuth });
+    const createdWebhook = await jwtClient.webhooks.create({ url: webhookUrl });
     console.log("Webhook create response:", createdWebhook);
+
+    if (typeof createdWebhook.id === "string" && createdWebhook.id.length > 0) {
+      await jwtClient.webhooks.delete(createdWebhook.id);
+      console.log("Webhook cleanup complete:", createdWebhook.id);
+    }
   } else {
     console.log(
-      "Skipping webhook create smoke because YYDS_WEBHOOK_URL is not set or the current auth is not JWT.",
+      "Skipping webhook create smoke because YYDS_WEBHOOK_URL or YYDS_JWT is not set.",
     );
   }
 

@@ -2,15 +2,33 @@ import "./load-env";
 
 import type { AuthConfig, TempTokenAuth } from "../src";
 
-export function getLiveAuth(): AuthConfig | undefined {
-  const apiKey = process.env.YYDS_API_KEY?.trim();
-  if (apiKey) {
-    return { type: "apiKey", apiKey };
+export function getJwtAuth(): Extract<AuthConfig, { type: "jwt" }> | undefined {
+  const jwt = process.env.YYDS_JWT?.trim();
+  if (!jwt) {
+    return undefined;
   }
 
-  const jwt = process.env.YYDS_JWT?.trim();
-  if (jwt) {
-    return { type: "jwt", token: jwt };
+  return { type: "jwt", token: jwt };
+}
+
+export function getApiKeyAuth(): Extract<AuthConfig, { type: "apiKey" }> | undefined {
+  const apiKey = process.env.YYDS_API_KEY?.trim();
+  if (!apiKey) {
+    return undefined;
+  }
+
+  return { type: "apiKey", apiKey };
+}
+
+export function getLiveAuth(): AuthConfig | undefined {
+  const apiKeyAuth = getApiKeyAuth();
+  if (apiKeyAuth) {
+    return apiKeyAuth;
+  }
+
+  const jwtAuth = getJwtAuth();
+  if (jwtAuth) {
+    return jwtAuth;
   }
 
   return undefined;
