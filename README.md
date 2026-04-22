@@ -208,3 +208,4 @@ npm run release:check
 npm run test:live
 npm publish --access public
 ```
+# yyds-mail-cli
