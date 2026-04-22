@@ -82,8 +82,10 @@ yyds pricing show
 yyds stats show
 yyds accounts create --address demo --domain 007.hzeg.eu.org
 yyds messages list --address demo@example.com
+yyds messages delete msg_1 --address demo@example.com
 yyds webhooks list
 yyds webhooks create --url https://httpbin.org/post --jwt "$YYDS_JWT"
+yyds webhooks update wh_1 --url https://httpbin.org/post --is-active true
 ```
 
 Auth can come from either flags or `.env.local`:
@@ -92,6 +94,29 @@ Auth can come from either flags or `.env.local`:
 yyds domains list --api-key "$YYDS_API_KEY"
 yyds webhooks list --jwt "$YYDS_JWT"
 yyds accounts me --temp-token "$YYDS_TEMP_TOKEN"
+```
+
+Output modes:
+
+```bash
+yyds --json domains list
+yyds --raw completion bash
+```
+
+- default: pretty JSON
+- `--json`: compact JSON
+- `--raw`: raw strings when available, compact JSON otherwise
+
+Shell completion:
+
+```bash
+yyds --raw completion bash > ~/.yyds-completion.bash
+source ~/.yyds-completion.bash
+
+yyds --raw completion zsh > ~/.yyds-completion.zsh
+source ~/.yyds-completion.zsh
+
+yyds --raw completion fish > ~/.config/fish/completions/yyds.fish
 ```
 
 ### Launch the local examples and live checks
@@ -126,6 +151,7 @@ Run the normal unit test and build flow:
 npm run typecheck
 npm test
 npm run build
+npm run release:check
 ```
 
 Show CLI help during development:
@@ -168,3 +194,17 @@ const messages = await client.messages.list({ address: String(me.address) });
 - This package intentionally models the public API surface documented in `https://vip.215.im/docs` and `https://maliapi.215.im/v1/llms.txt`.
 - Undocumented admin and console-only routes are out of scope.
 - For publish verification, run `npm run pack:check` before `npm publish`.
+
+## Release
+
+Release target:
+
+- `0.1.0`
+
+Suggested release flow:
+
+```bash
+npm run release:check
+npm run test:live
+npm publish --access public
+```

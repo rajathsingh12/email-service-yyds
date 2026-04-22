@@ -7,7 +7,9 @@ config({ path: ".env", override: false });
 
 export interface CommonCliOptions {
   apiKey?: string;
+  json?: boolean;
   jwt?: string;
+  raw?: boolean;
   tempToken?: string;
   baseUrl?: string;
 }

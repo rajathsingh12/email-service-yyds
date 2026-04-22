@@ -46,6 +46,8 @@
     "example:temp": "tsx examples/temp-inbox.ts",
     "smoke:live": "tsx examples/live-smoke.ts",
     "pack:check": "npm pack --dry-run",
+    "release:check": "npm run typecheck && npm test && npm run build && npm run pack:check",
+    "publish:public": "npm publish --access public",
     "prepublishOnly": "npm run typecheck && npm run test && npm run build && npm run pack:check"
   },
   "dependencies": {
